@@ -1,0 +1,11 @@
+node_modules
+dist
+Untitled
+dev-dist
+.DS_Store
+.env
+.env.local
+.env.*.local
+.preview-session.json
+*.tsbuildinfo
+.vercel
