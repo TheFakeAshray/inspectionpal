@@ -29,29 +29,44 @@ export function avoidSummary(modes: TravelMode[]) {
   return `Avoids ${labels.slice(0, -1).join(', ')}, and ${labels[labels.length - 1]}`
 }
 
+const geocodeCache = new Map<string, MapPoint>()
+
 export async function fetchGeocode(address: string): Promise<MapPoint> {
-  const response = await fetch(`/api/geocode?q=${encodeURIComponent(address)}`)
-  const body = (await response.json().catch(() => null)) as (MapPoint & { error?: string }) | null
-  if (!response.ok || !body || !Number.isFinite(body.latitude)) {
-    throw new Error(body?.error || "Couldn't find that address")
-  }
-  return { latitude: body.latitude, longitude: body.longitude }
+  const query = address.replace(/\s+/g, ' ').trim()
+  if (query.length < 3 || query.length > 180) throw new Error('Enter a street address')
+  const key = query.toLowerCase()
+  const cached = geocodeCache.get(key)
+  if (cached) return cached
+  const url = new URL('https://photon.komoot.io/api/')
+  url.searchParams.set('q', query)
+  url.searchParams.set('limit', '1')
+  url.searchParams.set('bbox', '110,-45,160,-8')
+  const response = await fetch(url, { signal: AbortSignal.timeout(8000) })
+  if (!response.ok) throw new Error("Couldn't find that address")
+  const body = (await response.json().catch(() => null)) as {
+    features?: { geometry?: { coordinates?: number[] } }[]
+  } | null
+  const [longitude, latitude] = body?.features?.[0]?.geometry?.coordinates ?? []
+  const point = { latitude: Number(latitude), longitude: Number(longitude) }
+  if (!inAustralia(point)) throw new Error("Couldn't find that address in Australia")
+  geocodeCache.set(key, point)
+  return point
 }
 
 export async function fetchCommute(from: MapPoint, to: MapPoint, avoid: TravelMode[] = []): Promise<CommutePlan> {
-  const params = new URLSearchParams({
-    fromLat: String(from.latitude),
-    fromLng: String(from.longitude),
-    toLat: String(to.latitude),
-    toLng: String(to.longitude),
-  })
-  if (avoid.length > 0) params.set('avoid', avoid.join(','))
-  const response = await fetch(`/api/commute?${params}`)
-  const body = (await response.json().catch(() => null)) as (CommutePlan & { error?: string }) | null
-  if (!response.ok || !body || !Number.isFinite(body.minutes)) {
-    throw new Error(body?.error || 'Public transport lookup failed')
-  }
-  return body
+  const { planCommute } = await import('../../server/travel.ts')
+  return planCommute(from, to, avoid)
+}
+
+function inAustralia(point: MapPoint) {
+  return (
+    Number.isFinite(point.latitude) &&
+    Number.isFinite(point.longitude) &&
+    point.latitude >= -45 &&
+    point.latitude <= -8 &&
+    point.longitude >= 110 &&
+    point.longitude <= 160
+  )
 }
 
 export function directionsUrl(from: MapPoint, to: MapPoint) {
