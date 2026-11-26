@@ -17,13 +17,10 @@ export function LoginPage() {
 
   return (
     <div className="login">
-      <svg className="watermark" viewBox="0 0 64 64" aria-hidden="true">
-        <path fill="currentColor" d="M6 30 32 10l26 20v4H6z" />
-        <path fill="currentColor" d="M14 32h36v22H14z" />
-        <path fill="currentColor" d="M28 40h8v14h-8z" opacity="0.45" />
-      </svg>
       <div className="login-inner stack">
-        <p className="eyebrow">inspection pal</p>
+        <p className="logo">
+          inspection<span className="logo-pal">pal</span>
+        </p>
         <h1>Go to the inspection. The rest of the flat can look the same day.</h1>
         <p className="lede">Photos, videos, and notes for one group of future flatmates. Private to the people you invite.</p>
         <Banner>{error}</Banner>

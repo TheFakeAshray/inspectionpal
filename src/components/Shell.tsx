@@ -36,7 +36,7 @@ export function Shell({
             </Link>
           ) : (
             <Link to="/" className="wordmark">
-              inspection pal
+              inspection<span className="logo-pal">pal</span>
             </Link>
           )}
         </div>

@@ -9,7 +9,9 @@ export function SetupScreen() {
   return (
     <div className="app">
       <main className="setup stack">
-        <p className="eyebrow">inspection pal</p>
+        <p className="logo">
+          inspection<span className="logo-pal">pal</span>
+        </p>
         <h1>One step from the first inspection.</h1>
         <p className="lede">
           Google sign-in is ready. The app still needs the database script and the public API key from your Supabase
